@@ -20,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.willDoNothing;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MemberServiceTest {
@@ -73,5 +72,57 @@ class MemberServiceTest {
         // when, then
         assertThrows(RuntimeException.class,
                 () -> memberService.createMember(member));
+        verify(memberRepository, never())
+                .findByPhone(anyString());
+        verify(memberRepository, never())
+                .save(any(Member.class));
+    }
+
+    @Test
+    @DisplayName("중복되는 전화번호를 사용하면 회원 가입이 실패합니다.")
+    void createMember_Exists_Phone() {
+        // given
+        Member member = new Member(
+                UUID.randomUUID(),
+                "김러키",
+                "lucky@cat.cat",
+                "010-0000-0000"
+        );
+        // 전화번호 검증의 경우, 이메일 검증에 성공한 이후에
+        // 이메일 검증에 성공한다는것은 -> 중복되는 회원이 없어야 성공
+        when(memberRepository.findByEmail(anyString()))
+                .thenReturn(Optional.empty());
+        // 전화번호 검증에서 실패해야 합니다.
+        // 중복되는 회원이 있어야 실패합니다.(예외 발생)
+        when(memberRepository.findByPhone(anyString()))
+                .thenReturn(Optional.of(member));
+        // when, then
+        assertThrows(RuntimeException.class,
+                () -> memberService.createMember(member));
+        verify(memberRepository, times(1))
+                .findByPhone(anyString());
+    }
+
+    @Test
+    @DisplayName("중복되는 전화번호를 사용하면 회원 가입이 실패합니다2")
+    void createMember_Exists_Phone_2() {
+        // given
+        Member member = new Member(
+                UUID.randomUUID(),
+                "김러키",
+                "lucky@cat.cat",
+                "010-0000-0000"
+        );
+        // 전화번호 검증의 경우, 이메일 검증에 성공한 이후에
+        // 이메일 검증에 성공한다는것은 -> 중복되는 회원이 없어야 성공
+        when(memberRepository.findByEmail(anyString()))
+                .thenReturn(Optional.of(member));
+        // 전화번호 검증에서 실패해야 합니다.
+        // 중복되는 회원이 있어야 실패합니다.(예외 발생)
+        // when, then
+        assertThrows(RuntimeException.class,
+                () -> memberService.createMember(member));
+//        verify(memberRepository, times(1))
+//                .findByPhone(anyString());
     }
 }
