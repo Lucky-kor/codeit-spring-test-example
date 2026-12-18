@@ -28,8 +28,8 @@ public class MemberService {
         // 검증이 필요
         // 새로 변경해야 하는 member의 email, phone이 이미 존재하는 회원이라면
         // 유니크 조건에 해당해 변경이 불가능해야 합니다.
-        if(member.getEmail() != null) verifyExistsEmail(member.getEmail());
-        if(member.getPhone() != null) verifyExistsPhone(member.getPhone());
+        verifyExistsEmail(member.getEmail());
+        verifyExistsPhone(member.getPhone());
 
         // 검증이 끝났으니, 기존 회원 정보를 불러와야 합니다.
         Member originMember = findVerifiedMember(member.getId());
