@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Entity
 @Getter
-//@Setter
+@Setter
 //@NoArgsConstructor
 @AllArgsConstructor
 @Builder

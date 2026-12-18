@@ -33,6 +33,28 @@ public class MemberService {
 
         // 검증이 끝났으니, 기존 회원 정보를 불러와야 합니다.
         Member originMember = findVerifiedMember(member.getId());
+
+        // 이름, 이메일, 전화번호 중 변경된 것만 반영해야 함
+        // 변경하지 않아야 하는 데이터는 member에 null로 들어와 있을 것
+        Optional.ofNullable(member.getName())
+                .ifPresent(name -> originMember.setName(name));
+        Optional.ofNullable(member.getEmail())
+                .ifPresent(email -> originMember.setEmail(email));
+        Optional.ofNullable(member.getPhone())
+                .ifPresent(phone -> originMember.setPhone(phone));
+
+        // 위까지 도달했다면 변경된 회원 정보가 originMember에 반영되어 있다.
+        // 이제 영속화 하고 반환
+        return memberRepository.save(originMember);
+    }
+
+    public Member findMember(UUID id) {
+        return findVerifiedMember(id);
+    }
+
+    public void deleteMember(UUID id) {
+        Member findMember = findVerifiedMember(id);
+        memberRepository.delete(findMember);
     }
 
     private void verifyExistsEmail(String email) {
