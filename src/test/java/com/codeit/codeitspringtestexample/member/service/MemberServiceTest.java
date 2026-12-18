@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +33,7 @@ class MemberServiceTest {
 
     @Test
     @DisplayName("회원 가입 성공 테스트")
+    @Transactional
     void createMemberTest() {
         // given
         // 요청 파라미터의 Member 객체 생성
@@ -184,5 +186,27 @@ class MemberServiceTest {
         // when, then
         assertThrows(RuntimeException.class,
                 () -> memberService.updateMember(member));
+    }
+
+    @Test
+    @DisplayName("없는 id로 회원 정보를 조회하면 예외가 발생합니다.")
+    void find_member_exception_test() {
+        // given
+        when(memberRepository.findById(any(UUID.class)))
+                .thenReturn(Optional.empty());
+        // when, then
+        assertThrows(RuntimeException.class,
+                () -> memberService.findMember(UUID.randomUUID()));
+    }
+
+    @Test
+    @DisplayName("없는 id로 회원 삭제를 진행하면 예외가 발생합니다.")
+    void delete_member_exception_test() {
+        // given
+        when(memberRepository.findById(any(UUID.class)))
+                .thenReturn(Optional.empty());
+        // when, then
+        assertThrows(RuntimeException.class,
+                () -> memberService.deleteMember(UUID.randomUUID()));
     }
 }

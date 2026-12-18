@@ -4,12 +4,14 @@ import com.codeit.codeitspringtestexample.member.entity.Member;
 import com.codeit.codeitspringtestexample.member.repository.MemberRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class MemberService {
     private final MemberRepository memberRepository;
 
@@ -48,6 +50,7 @@ public class MemberService {
         return memberRepository.save(originMember);
     }
 
+    @Transactional(readOnly = true)
     public Member findMember(UUID id) {
         return findVerifiedMember(id);
     }
@@ -75,5 +78,4 @@ public class MemberService {
         return memberRepository.findById(memberId)
                 .orElseThrow(() -> new RuntimeException("Member not found"));
     }
-
 }
