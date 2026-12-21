@@ -1,14 +1,22 @@
+# 테스트에서만 쓰는 메모리 DB입니다. PostgreSQL 서버를 설치할 필요가 없습니다.
 spring:
   datasource:
-    url: jdbc:h2:mem:demo;MODE=PostgreSQL;
+    url: jdbc:h2:mem:demo;MODE=PostgreSQL
     username: sa
     password:
   jpa:
     hibernate:
+      # 컨텍스트가 시작될 때 테이블을 다시 만듭니다. 각 테스트의 데이터 정리와는 별개입니다.
       ddl-auto: create
     properties:
       hibernate:
+        # SQL 출력이 켜진 경우 여러 줄로 보기 좋게 정리합니다.
         format_sql: true
+
 logging:
   level:
-    root: warn
+    # 프레임워크 출력은 줄이고 수업에서 추가한 로그를 살펴봅니다.
+    root: WARN
+    com.codeit.codeitspringtestexample.member.controller: DEBUG
+    com.codeit.codeitspringtestexample.member.service: TRACE
+    com.codeit.codeitspringtestexample.advice: DEBUG

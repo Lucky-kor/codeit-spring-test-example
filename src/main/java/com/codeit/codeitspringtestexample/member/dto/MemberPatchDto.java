@@ -7,6 +7,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * 수정 요청의 본문입니다. 대상 ID는 URL에 있으므로 여기에는 넣지 않습니다.
+ * 현재 API는 세 필드를 모두 필수로 검사합니다. 서비스만 직접 호출하는 단위 테스트와 비교하세요.
+ */
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

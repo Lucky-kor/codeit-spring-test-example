@@ -19,6 +19,15 @@
   - [9. 다음 수업 준비 · 회원 가입 요청 따라가기](#section-9)
   - [두 번째 수업 복습 체크리스트](#review-2)
 
+- **[세 번째 수업 · 슬라이스 테스트부터 E2E, TDD, 로그까지](#day3)**
+  - [테스트 범위와 실행 순서](#day3-start)
+  - [10. MockMvc로 회원 API의 응답 검증하기](#section-10)
+  - [11. 서비스가 저장한 회원을 H2에서 다시 읽기](#section-11)
+  - [12. E2E 실습 · 가입한 회원을 수정하고 다시 조회하기](#section-12)
+  - [13. TDD로 비밀번호 검사 규칙 완성하기](#section-13)
+  - [14. 로그로 요청이 어디까지 도달했는지 확인하기](#section-14)
+  - [세 번째 수업 복습 체크리스트](#review-3)
+
 <a id="day1"></a>
 
 ## 첫 번째 수업 · Spring 테스트의 이해와 JUnit 5 기초
@@ -48,7 +57,7 @@
 ./gradlew test
 ```
 
-전체 실행 후 `BUILD SUCCESSFUL`을 확인하고 브라우저에서 `build/reports/tests/test/index.html`을 열어 보세요. 첫 수업의 21개와 두 번째 수업의 24개를 합쳐 총 45개 테스트가 실행됩니다. `UP-TO-DATE`가 나오면 이전 결과를 재사용한 것입니다. 다시 실행하려면 명령 끝에 `--rerun-tasks`를 붙이세요.
+전체 실행 후 `BUILD SUCCESSFUL`을 확인하고 브라우저에서 `build/reports/tests/test/index.html`을 열어 보세요. 첫 수업 21개, 두 번째 수업 24개, 세 번째 수업 22개로 총 67개 테스트가 실행됩니다. `UP-TO-DATE`가 나오면 이전 결과를 재사용한 것입니다. 다시 실행하려면 명령 끝에 `--rerun-tasks`를 붙이세요.
 
 > **교안과 버전이 달라 보여도 괜찮아요.** 교안의 JUnit 5 기초에서 배우는 Jupiter API를 사용합니다. 이 프로젝트의 Spring Boot 설정이 선택한 JUnit Jupiter 버전은 6.1.3입니다. 별도로 버전을 바꿀 필요는 없습니다. Jupiter는 코드에 쓰는 `@Test`와 검증 메서드를 제공하고, JUnit Platform은 Gradle 등이 테스트를 찾아 실행할 수 있게 합니다. [build.gradle](build.gradle)의 마지막 부분에서 `useJUnitPlatform()`을 찾아보세요.
 
@@ -256,7 +265,7 @@ verify(paymentGateway, times(1)).capture("SUC-001");
 | 이메일 중복 | 기존 회원 | 호출 안 함 | 0회 |
 | 전화번호 중복 | 빈 결과 | 기존 회원 | 0회 |
 
-**수업에서 만난 오류 재현하기** — `createMember_Exists_Phone()`에서 이메일 조회 결과를 잠시 `Optional.of(existingMember())`로 바꿔 보세요. 전화번호를 검사하기 전에 이메일 예외가 발생합니다. 두 예외의 타입은 모두 `RuntimeException`이어서 타입만 검사하면 차이를 놓칩니다. 테스트에서 메시지와 실제 호출을 함께 확인하는 이유입니다. 실습 후 `Optional.empty()`로 복구하세요.
+**수업에서 만난 오류 재현하기** — `createMember_Exists_Phone()`에서 이메일 조회 결과를 잠시 `Optional.of(existingMember())`로 바꿔 보세요. 전화번호를 검사하기 전에 이메일 예외가 발생합니다. 현재 두 중복 검사는 같은 `BusinessLogicException`과 `MEMBER_EXISTS` 코드를 사용합니다. 그래서 `verify`로 전화번호 조회까지 도달했는지 확인해야 합니다. 실습 후 `Optional.empty()`로 복구하세요.
 
 | Mockito 메시지 | 가장 먼저 볼 곳 |
 | --- | --- |
@@ -283,7 +292,7 @@ verify(paymentGateway, times(1)).capture("SUC-001");
 3. `createMember()`가 중복을 검사하고 저장된 회원을 반환합니다.
 4. 컨트롤러가 저장된 UUID로 `/members/{id}`를 만들고 `201 Created` 응답의 `Location` 헤더에 넣습니다. 본문은 비어 있으므로 [MemberResponseDto](src/main/java/com/codeit/codeitspringtestexample/member/dto/MemberResponseDto.java)는 여기서 사용하지 않습니다.
 
-수정·조회·삭제 메서드에는 아직 HTTP 경로가 연결되지 않았습니다. 컨트롤러 테스트는 다음 수업에서 이어갑니다.
+여기까지가 두 번째 수업에서 작성한 범위입니다. 이후 연결한 수정·조회·삭제 경로와 컨트롤러 테스트는 [세 번째 수업](#day3)에서 이어집니다.
 
 <a id="review-2"></a>
 
@@ -295,3 +304,150 @@ verify(paymentGateway, times(1)).capture("SUC-001");
 - [ ] 전화번호 중복 테스트에 필요한 이메일 조회 결과를 직접 작성할 수 있다.
 - [ ] 가입 응답의 `Location`에 쓰이는 ID가 어디서 오는지 찾았다.
 - [ ] 실습 중 바꾼 코드를 복구하고 전체 테스트를 다시 실행했다.
+
+---
+
+<a id="day3"></a>
+
+## 세 번째 수업 · 슬라이스 테스트부터 E2E, TDD, 로그까지
+
+**회원 가입 요청에 201이 돌아왔다면 DB에 회원이 저장됐다고 말할 수 있을까요?** 같은 가입 요청을 서로 다른 테스트에서 실행해 보고, 각 결과로 어디까지 확인했는지 설명하는 것이 이번 복습의 목표입니다.
+
+노션에서 [⑥ 컨트롤러 계층 테스트](https://calm-individual-12a.notion.site/Spring-2c8c6b70982883578cdb8199da3110a5), [⑦ 통합 테스트와 E2E](https://calm-individual-12a.notion.site/dc9c6b709828838ea9ab0127b387e139), [⑧ 테스트 주도 개발](https://calm-individual-12a.notion.site/TDD-a40c6b70982883ec842301019b2da917)을 순서대로 참고하세요. 로그는 수업에서 작성한 회원 API를 따라가며 관찰합니다.
+
+<a id="day3-start"></a>
+
+### 테스트 범위와 실행 순서
+
+각 파일을 열고 **클래스 위의 애노테이션 → Mock으로 바꾼 객체 → 마지막 검증** 순으로 읽어 보세요. 예상 결과를 적은 다음 클래스 왼쪽의 ▶를 누르거나 아래 명령을 한 줄씩 실행합니다.
+
+| 순서 | 예제 | 직접 확인하는 내용 |
+| --- | --- | --- |
+| 1 | [MemberControllerTest](src/test/java/com/codeit/codeitspringtestexample/member/controller/MemberControllerTest.java) · 7개 | MVC 슬라이스에서 요청 형식, 상태, 헤더와 JSON을 검사합니다. 서비스와 매퍼는 Mock입니다. |
+| 2 | [MemberIntegrationTest](src/test/java/com/codeit/codeitspringtestexample/member/MemberIntegrationTest.java) · 1개 | 실제 서비스 호출 후 저장소에서 커밋된 회원을 다시 읽습니다. |
+| 3 | [MemberAllIntegrationTest](src/test/java/com/codeit/codeitspringtestexample/member/MemberAllIntegrationTest.java) · 3개 | 컨트롤러부터 H2까지 연결해 여러 요청이 한 회원의 상태를 어떻게 바꾸는지 봅니다. |
+| 4 | [PasswordValidatorTest](src/test/java/com/codeit/codeitspringtestexample/tdd/PasswordValidatorTest.java) · 11개 | Spring 없이 비밀번호 조건과 길이 경계를 하나씩 검증합니다. |
+
+```bash
+./gradlew test --tests '*MemberControllerTest'
+./gradlew test --tests '*MemberIntegrationTest'
+./gradlew test --tests '*MemberAllIntegrationTest'
+./gradlew test --tests '*PasswordValidatorTest'
+```
+
+애플리케이션이나 PostgreSQL을 따로 켤 필요가 없습니다. 두 번째 수업의 `@DataJpaTest`는 저장소와 DB를, 이번 `@WebMvcTest`는 웹 요청 처리를 중심으로 필요한 부분만 실행합니다. 이렇게 관심 있는 계층을 선택해 검사하는 방식을 **슬라이스 테스트**라고 합니다.
+
+<a id="section-10"></a>
+
+### 10. MockMvc로 회원 API의 응답 검증하기
+
+[MemberController](src/main/java/com/codeit/codeitspringtestexample/member/controller/MemberController.java)와 [MemberControllerTest](src/test/java/com/codeit/codeitspringtestexample/member/controller/MemberControllerTest.java)를 나란히 엽니다. `@WebMvcTest`가 MVC 환경을 준비하고 `@MockitoBean`으로 서비스와 매퍼를 대체합니다. MockMvc는 서버 포트를 열지 않고 Spring MVC에 요청을 전달합니다.
+
+**먼저 가입 요청 세 개를 비교하세요.** 같은 `POST /members`에서 시작해도 멈추는 지점이 다릅니다.
+
+| 메서드 | 달라진 조건 | 응답에서 볼 곳 | 서비스 호출 |
+| --- | --- | --- | --- |
+| `postMemberTest` | 서비스가 ID를 가진 회원 반환 | 201, `Location` 헤더, 빈 본문 | O |
+| `postMemberInvalidEmail` | 이메일 형식 오류 | 400, `$.fieldErrors[0].field`가 `email` | X |
+| `postMemberConflict` | 서비스가 중복 예외를 던짐 | 409, `$.message`가 `Member Already Exists` | O |
+
+`objectMapper.writeValueAsString(dto)`는 자바 객체를 JSON으로 바꿉니다. `contentType`은 보내는 데이터의 형식, `content`는 실제 본문, `accept`는 받고 싶은 형식입니다. `andExpect`는 이렇게 보낸 요청의 처리 결과를 검사합니다.
+
+- **PATCH**에서는 `patch("/members/{member-id}", id)`로 대상을, `.content(...)`로 변경할 값을 전달합니다. 컨트롤러의 `member.setId(id)` 한 줄을 잠시 주석 처리해 보세요. Mock이 만든 응답 JSON은 그대로인데 `assertEquals(id, request.getId())`는 왜 실패할까요? 확인 후 복구하세요.
+- **GET**에서는 유효한 UUID를 가진 요청이라도 회원이 없으면 404를 받습니다. `getMemberNotFound()`에서 응답 DTO 변환이 생략되는 이유를 찾아보세요.
+- **DELETE**에서는 204와 빈 본문을 확인합니다. `verify`로 삭제 요청에 사용한 ID도 검사합니다.
+
+실패 응답은 [GlobalExceptionAdvice](src/main/java/com/codeit/codeitspringtestexample/advice/GlobalExceptionAdvice.java)에서 [ErrorResponse](src/main/java/com/codeit/codeitspringtestexample/response/ErrorResponse.java)로 변환합니다. `status().isNotFound()`는 HTTP 상태를, `jsonPath("$.status")`는 본문 안의 숫자를 검사합니다. 둘 중 하나만 확인하면 두 값이 다른 오류를 놓칠 수 있습니다.
+
+<a id="section-11"></a>
+
+### 11. 서비스가 저장한 회원을 H2에서 다시 읽기
+
+[MemberIntegrationTest](src/test/java/com/codeit/codeitspringtestexample/member/MemberIntegrationTest.java)에서 `member_create_and_find_member_by_id()`를 따라가세요. `@SpringBootTest`가 실제 서비스와 저장소를 연결합니다. 여기서는 컨트롤러를 거치지 않고 서비스를 직접 호출합니다.
+
+1. **Given**에서 회원의 ID를 비워 둡니다. `@GeneratedValue`가 있는 신규 회원입니다.
+2. **When**에서 `createMember()`가 돌려준 회원의 ID를 읽습니다. 테스트에 `@Transactional`이 없어서 이 호출이 정상적으로 끝나면 서비스가 시작한 트랜잭션은 커밋됩니다.
+3. **Then**에서 같은 ID로 DB를 다시 조회하고 이름, 이메일, 전화번호를 처음 입력한 값과 비교합니다.
+4. **정리** 단계에서 `@AfterEach`가 이번에 만든 ID의 회원만 삭제합니다.
+
+처음 질문의 답을 생각해 보세요. 앞의 슬라이스 테스트에서는 Mock이 ID를 돌려주기만 해도 201을 받을 수 있습니다. 여기서는 실제 저장소에서 회원을 찾지 못하면 테스트가 실패합니다.
+
+<a id="section-12"></a>
+
+### 12. E2E 실습 · 가입한 회원을 수정하고 다시 조회하기
+
+수업의 E2E 시나리오는 [MemberAllIntegrationTest](src/test/java/com/codeit/codeitspringtestexample/member/MemberAllIntegrationTest.java)에 있습니다. `@SpringBootTest`에 `@AutoConfigureMockMvc`를 더해 실제 매퍼, 서비스, 저장소, H2를 사용합니다. **애플리케이션 내부의 전체 API 흐름**을 검사하며 실제 톰캣이나 네트워크 구간은 검증 범위에서 빠집니다.
+
+먼저 기존 예제에서 가입 후 삭제하면 204, 같은 주소로 다시 삭제하면 404가 되는 이유를 설명해 보세요. 다음으로 새 예제 하나만 실행합니다.
+
+```bash
+./gradlew test --tests '*MemberAllIntegrationTest.memberPostPatchAndGetTest' --rerun-tasks --info
+```
+
+| 단계 | 요청 | 다음 단계로 가져갈 정보 |
+| --- | --- | --- |
+| ① 가입 | `POST /members`로 김러키 등록 | 201 응답의 `Location`에서 주소와 UUID를 읽습니다. |
+| ② 수정 | 그 주소로 `PATCH` 요청 | 이름을 김라떼로 바꾸고 이메일과 전화번호도 새 값으로 보냅니다. 응답 ID가 가입 때와 같아야 합니다. |
+| ③ 재조회 | 같은 주소로 `GET` 요청 | ID는 그대로이고 이름, 이메일, 전화번호는 새 값인지 확인합니다. |
+
+**왜 수정 응답을 받고 또 조회할까요?** 응답을 만드는 동안에는 메모리의 객체만 바뀌었을 수도 있습니다. 이 예제는 두 번째 수업에서 배운 `flush()`로 SQL을 실행하고 `clear()`로 1차 캐시를 비운 뒤 다시 조회합니다.
+
+- 현재 [MemberPatchDto](src/main/java/com/codeit/codeitspringtestexample/member/dto/MemberPatchDto.java)는 세 필드가 모두 필수입니다. 기존 회원도 중복 검사 대상이므로 새 이메일과 전화번호를 사용합니다.
+- 이 클래스에는 `@Transactional`이 있습니다. 같은 테스트의 동기 요청들은 트랜잭션을 공유하고 테스트가 끝나면 롤백됩니다. 따라서 이 GET은 **수정한 값의 재조회**를 확인합니다. 커밋 이후의 조회는 11장에서 확인했습니다.
+
+<a id="section-13"></a>
+
+### 13. TDD로 비밀번호 검사 규칙 완성하기
+
+[PasswordValidatorTest](src/test/java/com/codeit/codeitspringtestexample/tdd/PasswordValidatorTest.java)를 먼저 읽고 [PasswordValidator](src/main/java/com/codeit/codeitspringtestexample/tdd/PasswordValidator.java)를 열어 보세요. 수업의 규칙은 8~20자이고 영문 대문자, 소문자, 숫자, `~!@` 중 한 글자 이상을 각각 포함해야 합니다. 이 네 종류 이외의 문자는 허용하지 않습니다.
+
+| 입력 | 예상 결과 | 확인할 규칙 |
+| --- | --- | --- |
+| `Abc123~` / `Abcd123~` | 실패 / 성공 | 7자와 8자의 차이 |
+| `Abc1234567890123456@` / `Abc12345678901234567@` | 성공 / 실패 | 20자와 21자의 차이 |
+| `0Abcd1234` | 실패 | 특수문자가 없음 |
+| `!Abcd123#` | 실패 | 느낌표가 있어도 허용하지 않은 #이 섞여 있음 |
+
+**Red → Green → Refactor를 재현해 보세요.** 완성된 코드에서 시작하므로 실습 전에 현재 구현을 복사해 두세요.
+
+1. **Red** — `validate()`의 조건에서 `password == null ||`만 잠시 빼고 `rejectNullPassword()`를 실행하세요. 테스트가 원하는 `IllegalArgumentException` 대신 정규식 검사에서 `NullPointerException`이 발생합니다.
+2. **Green** — 정규식 검사 앞에 `password == null ||`를 복구합니다. 입력이 없으면 정규식 검사 전에 의도한 예외가 발생합니다. 같은 테스트를 다시 실행하세요.
+3. **Refactor** — 조건을 읽기 쉽게 바꿔 보세요. 예를 들어 null 검사를 별도 `if`로 분리한 뒤 11개 테스트를 모두 실행합니다. 결과가 유지되는지 확인하고 실습용 변경을 복구하세요.
+
+처음부터 규칙을 추가할 때는 실패할 테스트 한 개를 먼저 작성합니다. 한 입력에서 조건을 여러 개 어기면 어느 검사가 빠졌는지 알기 어렵습니다. `rejectMissingDigit()`에서 숫자 이외의 조건은 모두 만족하는지 살펴보세요.
+
+<a id="section-14"></a>
+
+### 14. 로그로 요청이 어디까지 도달했는지 확인하기
+
+아래 명령으로 두 예제를 차례로 실행하세요. `--info`는 Gradle에서 테스트 출력을 볼 수 있게 합니다. 애플리케이션 로그 수준은 [테스트용 application.yml](src/test/resources/application.yml)이 정합니다.
+
+```bash
+./gradlew test --tests '*MemberControllerTest.postMemberTest' --rerun-tasks --info
+./gradlew test --tests '*MemberAllIntegrationTest.memberPostAndDeleteAndDeleteTest' --rerun-tasks --info
+```
+
+| 찾아볼 로그 | 관찰할 점 |
+| --- | --- |
+| `DEBUG [MEMBER-POST]` | 두 테스트 모두 실제 컨트롤러에 진입합니다. |
+| `TRACE 이메일 중복 검사 시작` | 실제 서비스가 실행되는 두 번째 테스트에 나타납니다. |
+| `INFO [CREATE-MEMBER]` | 저장소의 `save`가 실행됐습니다. 이후 롤백되더라도 이 로그는 남습니다. |
+| `WARN 회원 요청 거절, code=ME-001, status=404` | 두 번째 삭제에서 예외 처리기가 남기는 기록입니다. 테스트는 이 응답을 기대하므로 통과합니다. |
+
+`@Slf4j`는 Lombok이 로거 필드를 만들게 합니다. 코드에서 SLF4J의 `log.debug(...)` 등을 호출하면 Logback이 설정에 맞춰 출력합니다. 이름, 이메일, 전화번호나 비밀번호를 로그에 넣지 말고 요청의 단계와 [예외 코드](src/main/java/com/codeit/codeitspringtestexample/exception/ExceptionCode.java)를 확인하세요. `ME-001`은 회원 미존재, `ME-002`는 회원 중복입니다.
+
+**로그 수준 바꿔 보기** — 테스트 설정에서 회원 서비스 패키지만 `TRACE`에서 `INFO`로 바꿔 두 번째 명령을 다시 실행하세요. 서비스의 TRACE와 DEBUG는 사라지고 INFO는 남습니다. 컨트롤러의 DEBUG는 왜 보일까요? 두 패키지 설정이 다르기 때문입니다. 확인 후 서비스 수준을 복구하세요.
+
+[일반 실행용 application.yml](src/main/resources/application.yml)은 기본 수준이 INFO이며 현재 로그를 `logs/myapp.log`에 기록합니다. 날짜가 바뀌거나 100MB 기준에 도달하면 별도 파일로 보관합니다. `%d`는 날짜, `%i`는 같은 날짜의 순번입니다. 일 단위 최대 90일, 보관 파일 합계 10GB 제한을 함께 적용합니다.
+
+<a id="review-3"></a>
+
+### 세 번째 수업 복습 체크리스트
+
+- [ ] 201 응답만으로 실제 저장을 확인할 수 없는 경우를 설명할 수 있다.
+- [ ] 잘못된 이메일의 400과 중복된 이메일의 409가 각각 어디에서 발생하는지 찾았다.
+- [ ] 가입 응답의 `Location`으로 수정과 재조회를 연결하고 UUID를 비교했다.
+- [ ] 테스트 종료 후 자동 롤백되는 예제와 직접 데이터를 정리하는 예제를 구분했다.
+- [ ] 비밀번호 규칙 하나만 어기는 입력을 만들고 실패 원인을 설명할 수 있다.
+- [ ] Mock으로 대체한 계층에서 실제 서비스 로그가 보이지 않는 이유를 설명할 수 있다.
+- [ ] 실습용 변경을 원상복구하고 `./gradlew test javadoc`으로 전체 테스트와 JavaDoc 생성을 확인했다.

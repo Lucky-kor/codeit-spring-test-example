@@ -31,5 +31,13 @@ public interface MemberMapper {
      * @return ID와 회원 정보가 담긴 응답 DTO
      */
     MemberResponseDto memberToMemberResponseDto(Member member);
+
+    /**
+     * 수정할 이름과 연락처를 복사합니다. 경로의 ID는 컨트롤러에서 추가합니다.
+     *
+     * @param memberPatchDto 검증을 통과한 수정 요청
+     * @return 아직 ID를 채우지 않은 회원 객체
+     */
+    @Mapping(target = "id", ignore = true)
     Member memberPatchDtoToMember(MemberPatchDto memberPatchDto);
 }

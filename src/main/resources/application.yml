@@ -1,0 +1,16 @@
+# 애플리케이션을 실행할 때 사용하는 공통 로그 설정입니다.
+logging:
+  level:
+    root: INFO
+  file:
+    # 현재 기록 중인 파일입니다. 경로는 실행한 디렉터리를 기준으로 합니다.
+    name: logs/myapp.log
+  logback:
+    rollingpolicy:
+      # 날짜가 바뀌거나 크기 기준에 도달하면 보관합니다. %i는 같은 날의 파일 순번입니다.
+      file-name-pattern: logs/myapp.%d{yyyy-MM-dd}.%i.log
+      max-file-size: 100MB
+      # 일 단위로 최대 90일 보관합니다. 전체 용량이 먼저 차면 오래된 파일부터 정리합니다.
+      max-history: 90
+      total-size-cap: 10GB
+      clean-history-on-start: true
