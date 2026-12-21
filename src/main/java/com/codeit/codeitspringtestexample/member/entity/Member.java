@@ -42,6 +42,6 @@ public class Member {
     private String phone;
 
     /** JPA가 조회한 데이터로 객체를 만들 때 사용할 기본 생성자입니다. */
-    protected Member() {
+    public Member() {
     }
 }

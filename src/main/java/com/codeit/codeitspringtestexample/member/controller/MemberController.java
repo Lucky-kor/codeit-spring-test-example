@@ -53,12 +53,12 @@ public class MemberController {
      * @return 아직 구현 전이므로 null
      */
     @PatchMapping("/{member-id}")
-    public ResponseEntity<?> patchMember(@NotBlank @PathVariable("member-id") UUID memberId,
+    public ResponseEntity<?> patchMember(@NotBlank @PathVariable("member-id") String memberId,
                                          @Valid @RequestBody MemberPatchDto dto) {
         // Dto to Entity -> 이 때, Entity의 id는 null
         Member member = memberMapper.memberPatchDtoToMember(dto);
         // 서비스 로직에서 엔티티의 id를 사용하기 때문에, 파라미터로 받은 id를 엔티티에 추가
-        member.setId(memberId);
+        member.setId(UUID.fromString(memberId));
         Member updatedMember = memberService.updateMember(member);
 
         return ResponseEntity.ok().body(memberMapper.memberToMemberResponseDto(updatedMember));
@@ -69,8 +69,8 @@ public class MemberController {
      * @return 아직 구현 전이므로 null
      */
     @GetMapping("/{member-id}")
-    public ResponseEntity<?> getMember(@NotBlank @PathVariable("member-id") UUID memberId) {
-        Member findMember = memberService.findMember(memberId);
+    public ResponseEntity<?> getMember(@NotBlank @PathVariable("member-id") String memberId) {
+        Member findMember = memberService.findMember(UUID.fromString(memberId));
         return ResponseEntity.ok().body(memberMapper.memberToMemberResponseDto(findMember));
     }
 
@@ -79,8 +79,8 @@ public class MemberController {
      * @return 아직 구현 전이므로 null
      */
     @DeleteMapping("/{member-id}")
-    public ResponseEntity<?> deleteMember(@NotBlank @PathVariable("member-id") UUID memberId) {
-        memberService.deleteMember(memberId);
+    public ResponseEntity<?> deleteMember(@NotBlank @PathVariable("member-id") String memberId) {
+        memberService.deleteMember(UUID.fromString(memberId));
 
         return ResponseEntity.noContent().build();
     }

@@ -3,10 +3,12 @@ package com.codeit.codeitspringtestexample.member.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
+@AllArgsConstructor
 @Getter
 public class MemberPatchDto {
     /** 이름을 생략하거나 공백만 입력할 수 없습니다. */
