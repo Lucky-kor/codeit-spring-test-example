@@ -1,5 +1,7 @@
 package com.codeit.codeitspringtestexample.member.service;
 
+import com.codeit.codeitspringtestexample.exception.BusinessLogicException;
+import com.codeit.codeitspringtestexample.exception.ExceptionCode;
 import com.codeit.codeitspringtestexample.member.entity.Member;
 import com.codeit.codeitspringtestexample.member.repository.MemberRepository;
 import lombok.AllArgsConstructor;
@@ -97,7 +99,7 @@ public class MemberService {
     private void verifyExistsEmail(String email) {
         Optional<Member> findMember = memberRepository.findByEmail(email);
         if (findMember.isPresent()) {
-            throw new RuntimeException("Email already exists");
+            throw new BusinessLogicException(ExceptionCode.MEMBER_EXISTS);
         }
     }
 
@@ -110,7 +112,8 @@ public class MemberService {
     private void verifyExistsPhone(String phone) {
         Optional<Member> findMember = memberRepository.findByPhone(phone);
         if (findMember.isPresent()) {
-            throw new RuntimeException("Phone already exists");
+//            throw new RuntimeException("Phone already exists");
+            throw new BusinessLogicException(ExceptionCode.MEMBER_EXISTS);
         }
     }
 
@@ -123,6 +126,7 @@ public class MemberService {
      */
     private Member findVerifiedMember(UUID memberId) {
         return memberRepository.findById(memberId)
-                .orElseThrow(() -> new RuntimeException("Member not found"));
+//                .orElseThrow(() -> new RuntimeException("Member not found"));
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.MEMBER_NOT_FOUND));
     }
 }

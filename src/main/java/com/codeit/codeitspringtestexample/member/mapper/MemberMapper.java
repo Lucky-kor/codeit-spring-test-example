@@ -1,5 +1,6 @@
 package com.codeit.codeitspringtestexample.member.mapper;
 
+import com.codeit.codeitspringtestexample.member.dto.MemberPatchDto;
 import com.codeit.codeitspringtestexample.member.dto.MemberPostDto;
 import com.codeit.codeitspringtestexample.member.dto.MemberResponseDto;
 import com.codeit.codeitspringtestexample.member.entity.Member;
@@ -30,4 +31,5 @@ public interface MemberMapper {
      * @return ID와 회원 정보가 담긴 응답 DTO
      */
     MemberResponseDto memberToMemberResponseDto(Member member);
+    Member memberPatchDtoToMember(MemberPatchDto memberPatchDto);
 }

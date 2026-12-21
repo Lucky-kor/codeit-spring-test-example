@@ -1,18 +1,19 @@
 package com.codeit.codeitspringtestexample.member.controller;
 
+import com.codeit.codeitspringtestexample.member.dto.MemberPatchDto;
 import com.codeit.codeitspringtestexample.member.dto.MemberPostDto;
 import com.codeit.codeitspringtestexample.member.entity.Member;
 import com.codeit.codeitspringtestexample.member.mapper.MemberMapper;
 import com.codeit.codeitspringtestexample.member.service.MemberService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.UUID;
 
 /**
  * 회원 HTTP 요청의 진입점입니다. 이번 수업에서는 {@code POST /members}까지 연결했습니다.
@@ -21,6 +22,7 @@ import java.net.URI;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/members")
+@Validated
 public class MemberController {
 
     /** 중복 검사와 회원 저장을 담당합니다. */
@@ -50,23 +52,36 @@ public class MemberController {
      * 다음 수업에서 회원 수정 요청을 연결할 자리입니다.
      * @return 아직 구현 전이므로 null
      */
-    public ResponseEntity<?> patchMember() {
-        return null;
+    @PatchMapping("/{member-id}")
+    public ResponseEntity<?> patchMember(@NotBlank @PathVariable("member-id") UUID memberId,
+                                         @Valid @RequestBody MemberPatchDto dto) {
+        // Dto to Entity -> 이 때, Entity의 id는 null
+        Member member = memberMapper.memberPatchDtoToMember(dto);
+        // 서비스 로직에서 엔티티의 id를 사용하기 때문에, 파라미터로 받은 id를 엔티티에 추가
+        member.setId(memberId);
+        Member updatedMember = memberService.updateMember(member);
+
+        return ResponseEntity.ok().body(memberMapper.memberToMemberResponseDto(updatedMember));
     }
 
     /**
      * 다음 수업에서 회원 조회 요청을 연결할 자리입니다.
      * @return 아직 구현 전이므로 null
      */
-    public ResponseEntity<?> getMember() {
-        return null;
+    @GetMapping("/{member-id}")
+    public ResponseEntity<?> getMember(@NotBlank @PathVariable("member-id") UUID memberId) {
+        Member findMember = memberService.findMember(memberId);
+        return ResponseEntity.ok().body(memberMapper.memberToMemberResponseDto(findMember));
     }
 
     /**
      * 다음 수업에서 회원 삭제 요청을 연결할 자리입니다.
      * @return 아직 구현 전이므로 null
      */
-    public ResponseEntity<?> deleteMember() {
-        return null;
+    @DeleteMapping("/{member-id}")
+    public ResponseEntity<?> deleteMember(@NotBlank @PathVariable("member-id") UUID memberId) {
+        memberService.deleteMember(memberId);
+
+        return ResponseEntity.noContent().build();
     }
 }
